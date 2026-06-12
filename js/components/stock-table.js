@@ -1,17 +1,3 @@
-/**
- * js/components/stock-table.js
- * <ba-stock-table :items="state.stok" :upbjj-list="..." :kategori-list="..."
- *    @add-item="..." @update-item="..." @delete-item="..."></ba-stock-table>
- *
- * Fitur:
- * - Filter UT-Daerah (dependent -> Kategori MK)
- * - Filter "perlu reorder" (qty < safety atau qty = 0)
- * - Sort berdasarkan judul / qty / harga (computed, auto-cached)
- * - Tambah data baru (form ringkas, Enter untuk simpan, validasi sederhana)
- * - Edit inline per baris (Enter untuk simpan)
- * - Hapus data dengan konfirmasi via <app-modal>
- * - Status stok via <status-badge> (tooltip catatanHTML saat hover)
- */
 Vue.component('ba-stock-table', {
   template: '#tpl-stock',
   props: {
@@ -43,7 +29,7 @@ Vue.component('ba-stock-table', {
     };
   },
   computed: {
-    // Dependent options: kategori yang tersedia hanya muncul setelah UT-Daerah dipilih
+    // Dependent options
     kategoriTersedia() {
       if (!this.filterUpbjj) return [];
       const set = new Set(
@@ -52,7 +38,7 @@ Vue.component('ba-stock-table', {
       return [...set];
     },
 
-    // Computed property -> hasil otomatis di-cache Vue, tidak perlu recompute manual
+    // Computed property hasil otomatis di-cache Vue, tidak perlu recompute manual
     // sampai salah satu dependency (items/filter/sort) berubah.
     filteredSorted() {
       let list = this.items.slice();
@@ -124,20 +110,20 @@ Vue.component('ba-stock-table', {
       this.sortAsc = true;
     },
 
-    // ── Validasi sederhana (digunakan utk form tambah & edit) ──
+    // Validasi sederhana
     validate(form) {
       const e = {};
       if (!form.judul || !String(form.judul).trim()) e.judul = 'Judul wajib diisi';
       if (!form.kategori) e.kategori = 'Pilih kategori';
       if (!form.upbjj) e.upbjj = 'Pilih UT-Daerah';
       if (!form.lokasiRak || !String(form.lokasiRak).trim()) e.lokasiRak = 'Lokasi rak wajib diisi';
-      if (form.harga === '' || isNaN(form.harga) || Number(form.harga) < 0) e.harga = 'Harga harus angka ≥ 0';
-      if (form.qty === '' || isNaN(form.qty) || Number(form.qty) < 0) e.qty = 'Qty harus angka ≥ 0';
-      if (form.safety === '' || isNaN(form.safety) || Number(form.safety) < 0) e.safety = 'Safety harus angka ≥ 0';
+      if (form.harga === '' || isNaN(form.harga) || Number(form.harga) < 0) e.harga = 'Harus angka ≥ 0';
+      if (form.qty === '' || isNaN(form.qty) || Number(form.qty) < 0) e.qty = 'Harus angka ≥ 0';
+      if (form.safety === '' || isNaN(form.safety) || Number(form.safety) < 0) e.safety = 'Harus angka ≥ 0';
       return e;
     },
 
-    // ── Tambah data baru ──
+    // Tambah data baru 
     submitNew() {
       if (!this.newForm.kode || !String(this.newForm.kode).trim()) {
         this.newErrors = { ...this.validate(this.newForm), kode: 'Kode wajib diisi' };
@@ -169,7 +155,7 @@ Vue.component('ba-stock-table', {
       setTimeout(() => { this.successMsg = ''; }, 3000);
     },
 
-    // ── Edit inline ──
+    // Edit inline
     startEdit(item) {
       this.editingKode = item.kode;
       this.editForm = Object.assign({}, item);
@@ -202,7 +188,7 @@ Vue.component('ba-stock-table', {
       this.cancelEdit();
     },
 
-    // ── Hapus (dengan konfirmasi via app-modal) ──
+    // Hapus 
     askDelete(item) {
       this.$refs.confirmModal.open({
         title: 'Hapus Bahan Ajar?',

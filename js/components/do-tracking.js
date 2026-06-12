@@ -96,7 +96,7 @@ Vue.component('do-tracking', {
 
       const now = new Date();
       const pad = n => String(n).padStart(2, '0');
-      const waktu = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      const waktu = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 
       this.$emit('add-progress', {
         nomorDO: this.activeNomor,

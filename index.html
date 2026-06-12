@@ -1,61 +1,48 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SITTA — Pemesanan Bahan Ajar UT (Tugas Praktik 3)</title>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
+
 <body>
   <div id="app" v-cloak>
     <nav class="nav">
-      <div class="nav-brand">📚 <span>SITTA</span> UT</div>
-      <button class="nav-link" :class="{active: tab === 'stok'}" @click="setTab('stok')">📦 Stok Bahan Ajar</button>
-      <button class="nav-link" :class="{active: tab === 'tracking'}" @click="setTab('tracking')">🚚 Tracking DO</button>
-      <button class="nav-link" :class="{active: tab === 'order'}" @click="setTab('order')">📝 Pemesanan</button>
+      <button class="nav-link" :class="{active: tab === 'stok'}" @click="setTab('stok')">Stok Bahan Ajar</button>
+      <button class="nav-link" :class="{active: tab === 'tracking'}" @click="setTab('tracking')">Tracking DO</button>
+      <button class="nav-link" :class="{active: tab === 'order'}" @click="setTab('order')">Pemesanan</button>
     </nav>
 
     <div class="container">
-      <div v-if="loading" class="loading-screen">⏳ Memuat data bahan ajar...</div>
+      <div v-if="loading" class="loading-screen">Memuat data bahan ajar...</div>
 
       <template v-else>
         <div class="alert alert-danger" v-if="loadError">⚠ {{ loadError }}</div>
 
         <section v-show="tab === 'stok'">
-          <ba-stock-table
-            :items="state.stok"
-            :upbjj-list="state.upbjjList"
-            :kategori-list="state.kategoriList"
-            @add-item="handleAddItem"
-            @update-item="handleUpdateItem"
-            @delete-item="handleDeleteItem">
+          <ba-stock-table :items="state.stok" :upbjj-list="state.upbjjList" :kategori-list="state.kategoriList"
+            @add-item="handleAddItem" @update-item="handleUpdateItem" @delete-item="handleDeleteItem">
           </ba-stock-table>
         </section>
 
         <section v-show="tab === 'tracking'">
-          <do-tracking
-            :tracking="state.tracking"
-            :stok="state.stok"
-            @add-progress="handleAddProgress">
+          <do-tracking :tracking="state.tracking" :stok="state.stok" @add-progress="handleAddProgress">
           </do-tracking>
         </section>
 
         <section v-show="tab === 'order'">
-          <order-form
-            :paket="state.paket"
-            :ekspedisi="state.pengirimanList"
-            :tracking="state.tracking"
-            :stok="state.stok"
-            @created="handleNewDO">
+          <order-form :paket="state.paket" :ekspedisi="state.pengirimanList" :tracking="state.tracking"
+            :stok="state.stok" @created="handleNewDO">
           </order-form>
         </section>
       </template>
     </div>
   </div>
 
-  <!-- ════════════════════ TEMPLATES ════════════════════ -->
 
-  <!-- tpl-stock : <ba-stock-table> -->
   <script type="text/x-template" id="tpl-stock">
     <div>
       <div class="flex items-center gap-8" style="margin-bottom:14px;">
@@ -67,13 +54,6 @@
 
       <div class="alert alert-success" v-if="successMsg">{{ successMsg }}</div>
 
-      <!-- Summary badges -->
-      <div class="flex gap-8" style="margin-bottom:14px;flex-wrap:wrap;">
-        <span class="badge badge-success">✓ Aman: {{ amanCount }}</span>
-        <span class="badge badge-warning" v-if="reorderCount > 0">⚠ Perlu Reorder: {{ reorderCount }}</span>
-        <span class="badge badge-gray">Total: {{ items.length }} item</span>
-      </div>
-
       <!-- Filter bar -->
       <div class="filter-bar">
         <div class="filter-group">
@@ -84,7 +64,7 @@
           </select>
         </div>
 
-        <!-- Dependent option: hanya muncul jika UT-Daerah dipilih -->
+        <!-- Dependent option -->
         <div class="filter-group" v-if="filterUpbjj">
           <span class="filter-label">Kategori MK</span>
           <select v-model="filterKategori" class="form-control" style="min-width:150px;">
@@ -97,12 +77,77 @@
           <span class="filter-label">&nbsp;</span>
           <label class="check-label" style="height:34px;">
             <input type="checkbox" v-model="filterReorder">
-            ⚠ Hanya Perlu Reorder
+            Perlu Reorder
           </label>
         </div>
 
-        <button class="btn btn-outline btn-sm" @click="resetFilter" style="align-self:flex-end;">↺ Reset Filter</button>
+        <button class="btn btn-outline btn-sm" @click="resetFilter" style="align-self:flex-end;">Reset Filter</button>
       </div>
+
+      <!-- Baris tambah data baru -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <span>Tambah Stok Bahan Ajar Baru</span>
+        </div>
+        <div class="card-body">
+          <div class="flex gap-8" style="flex-wrap:wrap;align-items:flex-end;">
+            <div style="flex:1;min-width:140px;">
+              <label class="form-label">Kode MK *</label>
+              <input class="form-control sm" v-model.trim="newForm.kode" @keyup.enter="submitNew" placeholder="MKWU4101">
+              <span class="error-msg" v-if="newErrors.kode">{{ newErrors.kode }}</span>
+            </div>
+            <div style="flex:2;min-width:200px;">
+              <label class="form-label">Nama MK *</label>
+              <input class="form-control sm" v-model.trim="newForm.judul" @keyup.enter="submitNew" placeholder="Nama lengkap">
+              <span class="error-msg" v-if="newErrors.judul">{{ newErrors.judul }}</span>
+            </div>
+            <div style="flex:1;min-width:130px;">
+              <label class="form-label">Kategori *</label>
+              <select class="form-control sm" v-model="newForm.kategori" @keyup.enter="submitNew">
+                <option value="">Pilih</option>
+                <option v-for="k in kategoriList" :key="k" :value="k">{{ k }}</option>
+              </select>
+              <span class="error-msg" v-if="newErrors.kategori">{{ newErrors.kategori }}</span>
+            </div>
+            <div style="flex:1;min-width:130px;">
+              <label class="form-label">UT-Daerah *</label>
+              <select class="form-control sm" v-model="newForm.upbjj" @keyup.enter="submitNew">
+                <option value="">Pilih</option>
+                <option v-for="u in upbjjList" :key="u" :value="u">{{ u }}</option>
+              </select>
+              <span class="error-msg" v-if="newErrors.upbjj">{{ newErrors.upbjj }}</span>
+            </div>
+            <div style="flex:1;min-width:120px;">
+              <label class="form-label">Lokasi Rak *</label>
+              <input class="form-control sm" v-model.trim="newForm.lokasiRak" @keyup.enter="submitNew" placeholder="R1-A1">
+              <span class="error-msg" v-if="newErrors.lokasiRak">{{ newErrors.lokasiRak }}</span>
+            </div>
+            <div style="flex:0.8;min-width:90px;">
+              <label class="form-label">Harga *</label>
+              <input class="form-control sm" type="number" min="0" v-model="newForm.harga" @keyup.enter="submitNew" placeholder="0">
+              <span class="error-msg" v-if="newErrors.harga">{{ newErrors.harga }}</span>
+            </div>
+            <div style="flex:0.7;min-width:80px;">
+              <label class="form-label">Stok *</label>
+              <input class="form-control sm" type="number" min="0" v-model="newForm.qty" @keyup.enter="submitNew" placeholder="0">
+              <span class="error-msg" v-if="newErrors.qty">{{ newErrors.qty }}</span>
+            </div>
+            <div style="flex:0.7;min-width:90px;">
+              <label class="form-label">Safety *</label>
+              <input class="form-control sm" type="number" min="0" v-model="newForm.safety" @keyup.enter="submitNew" placeholder="0">
+              <span class="error-msg" v-if="newErrors.safety">{{ newErrors.safety }}</span>
+            </div>
+            <div style="flex:0.3;min-width:80px;">
+              <label class="form-label">Catatan HTML</label>
+              <input class="form-control sm" v-model="newForm.catatanHTML" @keyup.enter="submitNew" placeholder="Catatan (HTML)">
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <button class="btn btn-primary" @click="submitNew">+ Tambah</button>
+          </div>
+        </div>
+      </div>
+
 
       <!-- Table -->
       <div class="card">
@@ -128,59 +173,11 @@
                 </tr>
               </thead>
               <tbody>
-                <!-- Baris tambah data baru -->
-                <tr class="row-new">
-                  <td>
-                    <input class="form-control sm" v-model.trim="newForm.kode" @keyup.enter="submitNew" placeholder="Kode MK">
-                    <span class="error-msg" v-if="newErrors.kode">{{ newErrors.kode }}</span>
-                  </td>
-                  <td>
-                    <input class="form-control sm" v-model.trim="newForm.judul" @keyup.enter="submitNew" placeholder="Nama Mata Kuliah">
-                    <span class="error-msg" v-if="newErrors.judul">{{ newErrors.judul }}</span>
-                  </td>
-                  <td>
-                    <select class="form-control sm" v-model="newForm.kategori" @keyup.enter="submitNew">
-                      <option value="">Kategori</option>
-                      <option v-for="k in kategoriList" :key="k" :value="k">{{ k }}</option>
-                    </select>
-                    <span class="error-msg" v-if="newErrors.kategori">{{ newErrors.kategori }}</span>
-                  </td>
-                  <td>
-                    <select class="form-control sm" v-model="newForm.upbjj" @keyup.enter="submitNew">
-                      <option value="">UT-Daerah</option>
-                      <option v-for="u in upbjjList" :key="u" :value="u">{{ u }}</option>
-                    </select>
-                    <span class="error-msg" v-if="newErrors.upbjj">{{ newErrors.upbjj }}</span>
-                  </td>
-                  <td>
-                    <input class="form-control sm" v-model.trim="newForm.lokasiRak" @keyup.enter="submitNew" placeholder="R1-A1">
-                    <span class="error-msg" v-if="newErrors.lokasiRak">{{ newErrors.lokasiRak }}</span>
-                  </td>
-                  <td>
-                    <input class="form-control sm" type="number" min="0" v-model="newForm.harga" @keyup.enter="submitNew" placeholder="0">
-                    <span class="error-msg" v-if="newErrors.harga">{{ newErrors.harga }}</span>
-                  </td>
-                  <td>
-                    <input class="form-control sm" type="number" min="0" v-model="newForm.qty" @keyup.enter="submitNew" placeholder="0">
-                    <span class="error-msg" v-if="newErrors.qty">{{ newErrors.qty }}</span>
-                  </td>
-                  <td>
-                    <input class="form-control sm" type="number" min="0" v-model="newForm.safety" @keyup.enter="submitNew" placeholder="0">
-                    <span class="error-msg" v-if="newErrors.safety">{{ newErrors.safety }}</span>
-                  </td>
-                  <td>
-                    <input class="form-control sm" v-model="newForm.catatanHTML" @keyup.enter="submitNew" placeholder="Catatan (HTML)">
-                  </td>
-                  <td>
-                    <button class="btn btn-primary btn-xs" @click="submitNew">+ Tambah</button>
-                  </td>
-                </tr>
-
                 <!-- Empty state -->
                 <tr v-if="filteredSorted.length === 0">
                   <td colspan="10">
                     <div class="empty-state">
-                      <div class="empty-icon">📭</div>
+                      <div class="empty-icon"></div>
                       <div>Tidak ada data yang sesuai filter.</div>
                     </div>
                   </td>
@@ -203,8 +200,8 @@
                     </td>
                     <td>
                       <div class="flex gap-8">
-                        <button class="btn btn-outline btn-xs" @click="startEdit(item)">✏ Edit</button>
-                        <button class="btn btn-danger btn-xs" @click="askDelete(item)">🗑</button>
+                        <button class="btn btn-outline btn-xs" @click="startEdit(item)">Ubah</button>
+                        <button class="btn btn-danger btn-xs" @click="askDelete(item)">Hapus</button>
                       </div>
                     </td>
                   </template>
@@ -245,8 +242,8 @@
                     </td>
                     <td>
                       <div class="flex gap-8">
-                        <button class="btn btn-success btn-xs" @click="submitEdit">💾 Simpan</button>
-                        <button class="btn btn-outline btn-xs" @click="cancelEdit">✕ Batal</button>
+                        <button class="btn btn-success btn-xs" @click="submitEdit">Simpan</button>
+                        <button class="btn btn-outline btn-xs" @click="cancelEdit">Batal</button>
                       </div>
                     </td>
                   </template>
@@ -258,16 +255,10 @@
         </div>
       </div>
 
-      <p class="form-hint" style="margin-top:10px;">
-        💡 Tekan <strong>Enter</strong> pada kolom mana saja di baris "Tambah" / "Edit" untuk menyimpan.
-        Tekan <strong>Esc</strong> saat mengedit untuk membatalkan. Arahkan kursor ke badge "Status" untuk melihat catatan.
-      </p>
-
       <app-modal ref="confirmModal"></app-modal>
     </div>
   </script>
 
-  <!-- tpl-tracking : <do-tracking> -->
   <script type="text/x-template" id="tpl-tracking">
     <div>
       <h1 style="font-size:20px;font-weight:700;margin-bottom:4px;">Tracking Delivery Order</h1>
@@ -401,7 +392,6 @@
     </div>
   </script>
 
-  <!-- tpl-order : <order-form> -->
   <script type="text/x-template" id="tpl-order">
     <div @keyup.enter="submit" style="max-width:640px;">
       <h1 style="font-size:20px;font-weight:700;margin-bottom:4px;">Buat Delivery Order Baru</h1>
@@ -482,15 +472,13 @@
     </div>
   </script>
 
-  <!-- tpl-badge : <status-badge> -->
   <script type="text/x-template" id="tpl-badge">
     <span class="tooltip-wrap" @mouseenter="showTooltip = true" @mouseleave="showTooltip = false">
-      <span :class="['badge', status.cls]">{{ status.icon }} {{ status.label }}</span>
+      <span :class="['badge', status.cls]">{{ status.label }}</span>
       <span class="tooltip-box" v-if="showTooltip && catatan" v-html="catatan"></span>
     </span>
   </script>
 
-  <!-- tpl-modal : <app-modal> -->
   <script type="text/x-template" id="tpl-modal">
     <div class="modal-bg" v-if="visible" @click.self="close">
       <div class="modal">
@@ -509,8 +497,8 @@
     </div>
   </script>
 
-  <!-- ════════════════════ SCRIPTS (urutan penting) ════════════════════ -->
-  <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+
+  <script src="js/vue.js"></script>
   <script src="js/services/api.js"></script>
   <script src="js/filters.js"></script>
   <script src="js/components/status-badge.js"></script>
@@ -520,4 +508,5 @@
   <script src="js/components/order-form.js"></script>
   <script src="js/app.js"></script>
 </body>
+
 </html>
