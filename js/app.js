@@ -56,7 +56,6 @@ new Vue({
 
     // Handler dari <order-form>
     handleNewDO(newDO) {
-      alert("ass")
       const nomorDO = newDO.nomorDO;
       const rest = Object.assign({}, newDO);
       delete rest.nomorDO;
