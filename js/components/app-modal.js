@@ -1,15 +1,3 @@
-/**
- * js/components/app-modal.js
- * <app-modal ref="modal"></app-modal>
- *
- * Modal konfirmasi generic. Dipanggil secara imperatif dari komponen lain:
- *   this.$refs.modal.open({
- *     title: 'Hapus Data?',
- *     message: 'Yakin ingin menghapus...',
- *     confirmText: 'Hapus',
- *     onConfirm: () => { ... }
- *   });
- */
 Vue.component('app-modal', {
   template: '#tpl-modal',
   data() {
