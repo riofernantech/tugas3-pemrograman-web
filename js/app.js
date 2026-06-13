@@ -1,9 +1,3 @@
-/**
- * js/app.js
- * Root Vue instance — mount #app.
- * Mengatur state global, tab navigasi, dan handler perubahan data
- * yang dikirim (emit) dari komponen anak.
- */
 new Vue({
   el: '#app',
 

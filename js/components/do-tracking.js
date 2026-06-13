@@ -1,14 +1,3 @@
-/**
- * js/components/do-tracking.js
- * <do-tracking :tracking="state.tracking" :stok="state.stok"
- *    @add-progress="..."></do-tracking>
- *
- * Fitur:
- * - Pencarian berdasarkan Nomor DO atau NIM (Enter = cari, Esc = reset)
- * - Menampilkan detail DO + timeline perjalanan
- * - Menambah progress perjalanan baru (waktu otomatis via Date(), keterangan manual)
- * - Daftar semua DO (v-for dengan name-based index / object key)
- */
 Vue.component('do-tracking', {
   template: '#tpl-tracking',
   props: {
@@ -18,13 +7,12 @@ Vue.component('do-tracking', {
   data() {
     return {
       searchQuery: '',
-      activeNomor: null,   // nomor DO yang sedang ditampilkan detailnya
+      activeNomor: null,
       notFound: false,
       progressText: ''
     };
   },
   computed: {
-    // v-for dengan name-based index (key = nomorDO)
     trackingList() {
       return Object.keys(this.tracking)
         .sort((a, b) => b.localeCompare(a))
@@ -52,7 +40,6 @@ Vue.component('do-tracking', {
       return map[status] || 'badge-gray';
     },
 
-    // Cari berdasarkan Nomor DO (key langsung) ATAU NIM
     search() {
       const q = this.searchQuery.trim();
       this.notFound = false;

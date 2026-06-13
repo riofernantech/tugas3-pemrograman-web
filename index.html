@@ -274,8 +274,8 @@
               @keyup.esc="resetSearch"
               class="form-control"
               placeholder="Masukkan Nomor DO (cth: DO2025-0001) atau NIM, lalu tekan Enter">
-            <button class="btn btn-primary" @click="search">🔍 Cari</button>
-            <button class="btn btn-outline" @click="resetSearch" v-if="searchQuery || activeDO">✕ Reset</button>
+            <button class="btn btn-primary" @click="search">Cari</button>
+            <button class="btn btn-outline" @click="resetSearch" v-if="searchQuery || activeDO">Reset</button>
           </div>
           <p class="form-hint">Tekan <strong>Enter</strong> untuk mencari, <strong>Esc</strong> untuk reset.</p>
 
@@ -311,7 +311,7 @@
           </div>
           <div class="do-meta-item">
             <div class="lbl">Total Harga</div>
-            <div class="val" style="color:var(--success);">{{ activeDO.total | rupiah }}</div>
+            <div class="val" style="font-weight:bold;">{{ activeDO.total | rupiah }}</div>
           </div>
         </div>
 
@@ -340,7 +340,7 @@
               placeholder="Contoh: Tiba di Hub Bandung — tekan Enter untuk simpan">
             <button class="btn btn-primary btn-sm" @click="addProgress">+ Tambah</button>
           </div>
-          <p class="form-hint">Waktu akan otomatis diambil dari waktu saat ini (local time).</p>
+          <p class="form-hint">Waktu otomatis diambil dari waktu saat ini (local time).</p>
         </div>
       </div>
 
@@ -369,7 +369,7 @@
               <tbody>
                 <tr v-if="trackingList.length === 0">
                   <td colspan="9">
-                    <div class="empty-state"><div class="empty-icon">📭</div><div>Belum ada data DO.</div></div>
+                    <div class="empty-state"><div class="empty-icon"></div><div>Belum ada data DO.</div></div>
                   </td>
                 </tr>
                 <!-- v-for dengan name-based index (object key = nomorDO) -->
@@ -380,9 +380,9 @@
                   <td>{{ entry.ekspedisi }}</td>
                   <td>{{ entry.paket }}</td>
                   <td>{{ entry.tanggalKirim | tanggalID }}</td>
-                  <td style="color:var(--success);">{{ entry.total | rupiah }}</td>
+                  <td style="font-weight:bold;">{{ entry.total | rupiah }}</td>
                   <td><span :class="['badge', statusBadgeClass(entry.status)]">{{ entry.status }}</span></td>
-                  <td><button class="btn btn-outline btn-xs" @click="viewDO(entry.nomorDO)">🔍 Lihat</button></td>
+                  <td><button class="btn btn-outline btn-xs" @click="viewDO(entry.nomorDO)">Lihat</button></td>
                 </tr>
               </tbody>
             </table>
