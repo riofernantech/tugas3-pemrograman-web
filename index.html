@@ -451,7 +451,7 @@
 
           <!-- Detail paket -->
           <div class="paket-info" v-if="selectedPaket">
-            <div class="paket-title">📦 {{ selectedPaket.nama }}</div>
+            <div class="paket-title">{{ selectedPaket.nama }}</div>
             <ul class="paket-isi">
               <li v-for="kode in selectedPaket.isi" :key="kode">
                 <span class="mono">{{ kode }}</span> — {{ judulByKode(kode) }}
@@ -462,10 +462,10 @@
           <!-- Total harga -->
           <div class="form-group" style="margin-top:14px;">
             <label class="form-label">Total Harga (Otomatis)</label>
-            <input :value="totalHarga | rupiah" class="form-control" disabled style="opacity:.7;background:#f9fafb;font-weight:700;color:var(--success);">
+            <input :value="totalHarga | rupiah" class="form-control" disabled style="background:#f9fafb;font-weight:700;">
           </div>
 
-          <button class="btn btn-primary btn-block" style="margin-top:6px;" @click="submit">💾 Buat Delivery Order</button>
+          <button class="btn btn-primary btn-block" style="margin-top:6px;" @click="submit">Buat Delivery Order</button>
           <p class="form-hint" style="text-align:center;margin-top:8px;">Tekan <strong>Enter</strong> di kolom manapun untuk submit.</p>
         </div>
       </div>

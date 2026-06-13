@@ -1,16 +1,3 @@
-/**
- * js/components/order-form.js
- * <order-form :paket="state.paket" :ekspedisi="state.pengirimanList"
- *    :tracking="state.tracking" :stok="state.stok"
- *    @created="handleNewDO"></order-form>
- *
- * Fitur:
- * - Nomor DO tergenerate otomatis (DO<tahun>-<sequence 4 digit>)
- * - Detail isi paket muncul otomatis setelah paket dipilih (watcher)
- * - Tanggal kirim default = hari ini (bisa diubah manual)
- * - Total harga otomatis dari paket.harga, diformat dengan filter `rupiah`
- * - Validasi sederhana, submit dengan tombol ATAU tekan Enter
- */
 Vue.component('order-form', {
   template: '#tpl-order',
   props: {
@@ -34,7 +21,7 @@ Vue.component('order-form', {
     };
   },
   computed: {
-    // Nomor DO otomatis: DO<tahun berjalan>-XXXX
+    // Nomor DO otomatis
     nextNomorDO() {
       const year = new Date().getFullYear();
       const prefix = `DO${year}-`;
@@ -68,7 +55,7 @@ Vue.component('order-form', {
     todayStr() {
       const d = new Date();
       const pad = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     },
 
     judulByKode(kode) {
@@ -96,7 +83,7 @@ Vue.component('order-form', {
       const nomorDO = this.nextNomorDO;
       const now = new Date();
       const pad = n => String(n).padStart(2, '0');
-      const waktu = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      const waktu = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 
       this.$emit('created', {
         nomorDO,
